@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Advanced AI Image Generator</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            padding: 10px;
+            width: 60%;
+            margin: 5px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #22c55e;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #16a34a;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        img {
+            width: 100%;
+            border-radius: 10px;
+        }
+
+        .loader {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .history {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🧠 Advanced AI Image Generator</h1>
+
+<input type="text" id="prompt" placeholder="Enter your prompt..."><br>
+
+<select id="style">
+    <option value="">Default</option>
+    <option value="anime style">Anime</option>
+    <option value="realistic">Realistic</option>
+    <option value="cyberpunk">Cyberpunk</option>
+    <option value="fantasy art">Fantasy</option>
+</select>
+
+<select id="count">
+    <option value="1">1 Image</option>
+    <option value="2">2 Images</option>
+    <option value="4">4 Images</option>
+</select>
+
+<br>
+<button onclick="generate()">Generate</button>
+
+<div class="loader" id="loader">⏳ Generating...</div>
+
+<div class="grid" id="gallery"></div>
+
+<div class="history" id="history"></div>
+
+<script>
+let historyList = [];
+
+function generate() {
+    const promptInput = document.getElementById("prompt").value;
+    const style = document.getElementById("style").value;
+    const count = parseInt(document.getElementById("count").value);
+
+    if (!promptInput) {
+        alert("Enter prompt!");
+        return;
+    }
+
+    const fullPrompt = promptInput + " " + style;
+
+    document.getElementById("loader").style.display = "block";
+    document.getElementById("gallery").innerHTML = "";
+
+    historyList.unshift(fullPrompt);
+    updateHistory();
+
+    for (let i = 0; i < count; i++) {
+        const imgUrl = "https://image.pollinations.ai/prompt/" + encodeURIComponent(fullPrompt + " " + Math.random());
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const img = document.createElement("img");
+        img.src = imgUrl;
+
+        const downloadBtn = document.createElement("button");
+        downloadBtn.innerText = "Download";
+        downloadBtn.onclick = () => downloadImage(imgUrl);
+
+        card.appendChild(img);
+        card.appendChild(downloadBtn);
+
+        document.getElementById("gallery").appendChild(card);
+    }
+
+    setTimeout(() => {
+        document.getElementById("loader").style.display = "none";
+    }, 2000);
+}
+
+function downloadImage(url) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ai-image.png";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+
+function updateHistory() {
+    document.getElementById("history").innerHTML =
+        "Recent: " + historyList.slice(0, 5).join(" | ");
+}
+</script>
+
+</body>
+</html>
